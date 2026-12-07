@@ -266,7 +266,8 @@ def test_validateIP():
     # Test typical usage.
     assert pysv.validateIP('127.0.0.1')
     assert pysv.validateIP('255.255.255.255')
-    assert pysv.validateIP('300.255.255.255')
+    with pytest.raises(pysv.ValidationException):
+        pysv.validateIP('300.255.255.255')
 
 
 def test_validateYesNo():
