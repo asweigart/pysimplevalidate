@@ -1104,16 +1104,17 @@ def validateFilepath(
     value, blank=False, strip=None, allowRegexes=None, blockRegexes=None, excMsg=None, mustExist=False
 ):
     # type: (str, bool, Union[None, str, bool], Union[None, Sequence[Union[Pattern, str]]], Union[None, Sequence[Union[Pattern, str, Sequence[Union[Pattern, str]]]]], Optional[str], bool) -> str
-    r"""Raises ValidationException if value is not a valid filename.
-    Filenames can't contain \\ / : * ? " < > |
+    r"""Raises ValidationException if value is not a valid file path.
+    File paths can't contain * ? " < > |
     Returns the value argument.
 
-    * value (str): The value being validated as an IP address.
+    * value (str): The value being validated as a file path.
     * blank (bool): If True, a blank string will be accepted. Defaults to False.
     * strip (bool, str, None): If None, whitespace is stripped from value. If a str, the characters in it are stripped from value. If False, nothing is stripped.
     * allowRegexes (Sequence, None): A sequence of regex str that will explicitly pass validation, even if they aren't numbers.
     * blockRegexes (Sequence, None): A sequence of regex str or (regex_str, response_str) tuples that, if matched, will explicitly fail validation.
     * excMsg (str): A custom message to use in the raised ValidationException.
+    * mustExist (bool): If True, the path must refer to an existing file or directory. Defaults to False. Blank values and allowRegexes retain their usual validation overrides.
 
     >>> import pysimplevalidate as pysv
     >>> pysv.validateFilepath('foo.txt')
@@ -1139,6 +1140,8 @@ def validateFilepath(
                 # For Windows: Colon can only be found at the beginning, e.g. 'C:\', or the first letter is not a letter drive.
                 _raiseValidationException(_("%r is not a valid file path.") % (_errstr(value)), excMsg)
         _raiseValidationException(_("%r is not a valid file path.") % (_errstr(value)), excMsg)
+    if mustExist and not os.path.exists(value):
+        _raiseValidationException(_("%r does not exist.") % (_errstr(value)), excMsg)
     return value
     raise NotImplementedError()
 
