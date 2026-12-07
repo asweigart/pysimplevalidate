@@ -35,14 +35,18 @@ else:
 # Used by _errstr():
 MAX_ERROR_STR_LEN = 50  # type: int
 
-# From https://stackoverflow.com/a/5284410/1893164
-IPV4_REGEX = re.compile(r"""((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(\.|$)){4}""")  # type: Pattern
+# Four decimal octets, with no leading zeros (RFC 3986, section 3.2.2).
+# Anchor both ends because validateRegex() uses search(), not fullmatch().
+IPV4_REGEX = re.compile(
+    r"\A(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}"
+    r"(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\Z"
+)  # type: Pattern
 
 REGEX_TYPE = type(IPV4_REGEX)  # type: Type
 
 # From https://stackoverflow.com/a/17871737/1893164
 IPV6_REGEX = re.compile(
-    r"""(
+    r"""\A(
 ([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|          # 1:2:3:4:5:6:7:8
 ([0-9a-fA-F]{1,4}:){1,7}:|                         # 1::                              1:2:3:4:5:6:7::
 ([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|         # 1::8             1:2:3:4:5:6::8  1:2:3:4:5:6::8
@@ -59,7 +63,7 @@ fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|     # fe80::7:8%eth0   fe80::7:8%
 ([0-9a-fA-F]{1,4}:){1,4}:
 ((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}
 (25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])           # 2001:db8:3:4::192.0.2.33  64:ff9b::192.0.2.33 (IPv4-Embedded IPv6 Address)
-)""",
+)\Z""",
     re.VERBOSE,
 )  # type: Pattern
 
